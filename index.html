@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cash-Flow Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="config.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-block">
+      <p class="label">Week 2 Assignment</p>
+      <h1>Cash<span>.</span>Flow</h1>
+    </div>
+    <div class="header-actions">
+      <!-- Level 3: PDF Export -->
+      <button class="btn btn-ghost" id="btn-pdf">
+        <i class="fa-solid fa-file-arrow-down"></i> Download Report
+      </button>
+      <!-- Level 1+: Reset -->
+      <button class="btn btn-ghost" id="btn-reset">
+        <i class="fa-solid fa-rotate-left"></i> Reset
+      </button>
+    </div>
+  </header>
+
+  <!-- LEVEL 3: BUDGET ALERT BANNER -->
+  <div class="alert-banner" id="alert-banner">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <span>Warning: Your remaining balance has dropped below 10% of your salary.</span>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="stats-grid">
+    <div class="stat-card salary">
+      <p class="stat-label">Total Salary</p>
+      <p class="stat-value" id="display-salary">₹ 0.00</p>
+      <i class="fa-solid fa-wallet stat-icon"></i>
+    </div>
+    <div class="stat-card expenses">
+      <p class="stat-label">Total Expenses</p>
+      <p class="stat-value" id="display-expenses">₹ 0.00</p>
+      <i class="fa-solid fa-receipt stat-icon"></i>
+    </div>
+    <div class="stat-card balance">
+      <p class="stat-label">Remaining Balance</p>
+      <!-- add class "alert" via JS when balance < 10% -->
+      <p class="stat-value" id="display-balance">₹ 0.00</p>
+      <i class="fa-solid fa-scale-balanced stat-icon"></i>
+    </div>
+  </div>
+
+  <!-- LEVEL 3: CURRENCY SELECTOR -->
+  <div class="currency-row">
+    <label>Display Currency</label>
+    <select id="currency-select">
+      <option value="INR">₹ INR</option>
+      <option value="USD">$ USD</option>
+      <option value="EUR">€ EUR</option>
+      <option value="GBP">£ GBP</option>
+      <option value="JPY">¥ JPY</option>
+    </select>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- LEFT: INPUT FORMS -->
+    <div>
+      <!-- SALARY FORM -->
+      <div class="panel" style="margin-bottom:1.5rem;">
+        <div class="panel-head">
+          <h2>Set Salary</h2>
+        </div>
+        <div class="panel-body">
+          <div class="form-group">
+            <label for="input-salary">Monthly Salary (₹)</label>
+            <input type="number" id="input-salary" placeholder="e.g. 50000" min="0"/>
+            <p class="error-msg" id="err-salary">Please enter a valid salary amount.</p>
+          </div>
+          <button class="btn btn-accent" id="btn-set-salary" style="width:100%;">
+            <i class="fa-solid fa-check"></i> Set Salary
+          </button>
+        </div>
+      </div>
+
+      <!-- ADD EXPENSE FORM -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Add Expense</h2>
+        </div>
+        <div class="panel-body">
+          <div class="form-group">
+            <label for="input-exp-name">Expense Name</label>
+            <input type="text" id="input-exp-name" placeholder="e.g. Rent"/>
+            <p class="error-msg" id="err-name">Please enter a valid expense name.</p>
+          </div>
+          <div class="form-group">
+            <label for="input-exp-amount">Amount (₹)</label>
+            <input type="number" id="input-exp-amount" placeholder="e.g. 12000" min="0"/>
+            <p class="error-msg" id="err-amount">Amount must be a positive number.</p>
+          </div>
+          <button class="btn btn-accent" id="btn-add-expense" style="width:100%;">
+            <i class="fa-solid fa-plus"></i> Add Expense
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: EXPENSE LIST + CHART -->
+    <div>
+      <!-- EXPENSE LIST -->
+      <div class="panel" style="margin-bottom:1.5rem;">
+        <div class="panel-head">
+          <h2>Expenses</h2>
+          <span id="expense-count" style="font-size:0.7rem;color:var(--muted);font-family:var(--font-mono);">0 items</span>
+        </div>
+        <div class="panel-body">
+          <!-- JS: populate <li class="expense-item"> elements here -->
+          <ul class="expense-list" id="expense-list">
+            <li class="empty-state">
+              <i class="fa-regular fa-folder-open" style="display:block;font-size:1.5rem;margin-bottom:0.5rem;"></i>
+              No expenses added yet.
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- PIE CHART (Level 2) -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Breakdown</h2>
+        </div>
+        <div class="panel-body">
+          <div class="chart-wrap">
+            <!-- Chart.js renders into this canvas -->
+            <canvas id="pie-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-grid -->
+
+  <footer>Cash·Flow — Full-Stack Internship · Week 2 — By Yogesh Kashyap</footer>
+</div><!-- /wrapper -->
+
+
+<script src="script.js "></script>
+</body>
+</html>
